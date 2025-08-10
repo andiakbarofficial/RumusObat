@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Kamus Obat</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #eef1f5;
+            color: #333;
+            margin: 0;
+        }
+
+        /* === [BARU] Gaya untuk Modal Login & Ganti Password === */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(44, 62, 80, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+        .modal-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .modal-box {
+            background: white;
+            padding: 2rem 2.5rem;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .modal-box h2 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        .modal-box .input-group {
+            margin-bottom: 1rem;
+            text-align: left;
+        }
+        .modal-box label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+        .modal-box input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        .modal-box button {
+            width: 100%;
+            background-color: #3498db;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .modal-box .error-message {
+            color: #e74c3c;
+            margin-top: 1rem;
+            font-weight: bold;
+            display: none; /* Hidden by default */
+        }
+        .modal-box .close-modal {
+             background-color: #95a5a6; margin-top: 0.5rem;
+        }
+        
+        /* === [MODIFIKASI] Panel Admin disembunyikan secara default === */
+        #admin-panel {
+            display: none; /* Hidden until login is successful */
+        }
+
+        /* === Struktur Layout Utama dengan CSS Grid === */
+        .app-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            grid-template-rows: auto 1fr auto;
+            grid-template-areas:
+                "header  header"
+                "sidebar main"
+                "footer  footer";
+            min-height: 100vh;
+        }
+
+        .app-header { grid-area: header; background-color: #2c3e50; color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .app-sidebar { grid-area: sidebar; background-color: #ffffff; padding: 1.5rem; border-right: 1px solid #dde2e7; }
+        .app-main-content { grid-area: main; padding: 1.5rem; overflow-y: auto; }
+        .app-footer { grid-area: footer; background-color: #34495e; color: #ecf0f1; text-align: center; padding: 1rem; }
+        
+        .app-header h1 { margin: 0; font-size: 1.5rem; }
+        .app-header nav a { color: #ecf0f1; text-decoration: none; margin-left: 1rem; font-weight: bold; cursor: pointer; }
+        .app-header nav a:hover { color: #3498db; }
+        .app-footer p { margin: 0; }
+
+        .search-container { margin-bottom: 1.5rem; }
+        #searchInput { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
+
+        #alphabet-index { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 1.5rem; }
+        #alphabet-index a { text-decoration: none; color: #3498db; font-weight: bold; padding: 8px 12px; border-radius: 4px; transition: background-color 0.3s, color 0.3s; }
+        #alphabet-index a:hover { background-color: #3498db; color: #fff; }
+        .letter-header { font-size: 2em; color: #3498db; border-bottom: 2px solid #ecf0f1; padding-bottom: 10px; margin-top: 40px; margin-bottom: 20px; scroll-margin-top: 80px; }
+        
+        .drug-card { position: relative; display: flex; align-items: flex-start; gap: 20px; background-color: #ffffff; border: 1px solid #e0e0e0; padding: 15px; margin-bottom: 15px; border-radius: 8px; }
+        .drug-card .drug-image { width: 80px; height: 80px; object-fit: cover; border-radius: 6px; flex-shrink: 0; cursor: pointer; transition: transform 0.2s; }
+        .drug-card .drug-image:hover { transform: scale(1.05); }
+        .drug-card .info { flex-grow: 1; padding-right: 25px; }
+        .drug-card .kegunaan { color: #16a085; }
+        .delete-btn { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; background-color: #e74c3c; color: white; border: none; border-radius: 50%; font-size: 18px; line-height: 28px; cursor: pointer; transition: all 0.2s; }
+        .delete-btn:hover { background-color: #c0392b; transform: scale(1.1); }
+        
+        .form-container h2 { margin-top: 0; color: #34495e; }
+        .form-container label { margin-top: 10px; display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-container input, .form-container textarea { width: 100%; padding: 10px; border-radius: 4px; border: 1px solid #ccc; }
+        .form-container button { width: 100%; background-color: #27ae60; color: white; padding: 12px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; margin-top: 15px; }
+        
+        #image-modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.9); justify-content: center; align-items: center; }
+        #image-modal.show { display: flex; }
+        .modal-container { position: relative; }
+        
+        @media (max-width: 800px) {
+            .app-layout { grid-template-columns: 1fr; grid-template-areas: "header" "main" "sidebar" "footer"; }
+            .app-header { flex-direction: column; gap: 0.5rem; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal-overlay">
+        <div class="modal-box">
+            <h2 id="login-title">Admin Login</h2>
+            <p id="login-subtitle" style="color: #7f8c8d;"></p>
+            <form id="login-form">
+                <div class="input-group">
+                    <label for="admin-password">Password</label>
+                    <input type="password" id="admin-password" required>
+                </div>
+                <button type="submit">Login</button>
+                <p id="login-error" class="error-message">Password Salah!</p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="password-change-modal" class="modal-overlay hidden">
+         <div class="modal-box">
+            <h2>Ganti Password</h2>
+            <form id="password-change-form">
+                <div class="input-group">
+                    <label for="current-password">Password Saat Ini</label>
+                    <input type="password" id="current-password" required>
+                </div>
+                <div class="input-group">
+                    <label for="new-password">Password Baru</label>
+                    <input type="password" id="new-password" required>
+                </div>
+                <div class="input-group">
+                    <label for="confirm-password">Konfirmasi Password Baru</label>
+                    <input type="password" id="confirm-password" required>
+                </div>
+                <button type="submit">Simpan Perubahan</button>
+                <button type="button" class="close-modal">Batal</button>
+                <p id="password-change-error" class="error-message"></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Panel Admin -->
+    <div id="admin-panel">
+        <div class="app-layout">
+            <header class="app-header">
+                <h1>Admin Kamus Obat</h1>
+                <nav>
+                    <a id="change-password-btn">Ganti Password</a>
+                    <a href="view.html" target="_blank">Lihat Halaman Publik</a>
+                </nav>
+            </header>
+            <aside class="app-sidebar">
+                <div class="form-container">
+                    <h2>Tambah / Edit Obat</h2>
+                    <form id="add-drug-form">
+                        <label for="namaObat">Nama Obat:</label>
+                        <input type="text" id="namaObat" required>
+                        <label for="kegunaanObat">Kegunaan:</label>
+                        <textarea id="kegunaanObat" rows="3" required></textarea>
+                        <label for="caraPakai">Cara Pemakaian:</label>
+                        <textarea id="caraPakai" rows="4" required></textarea>
+                        <label for="gambarObat">Gambar (bisa lebih dari satu):</label>
+                        <input type="file" id="gambarObat" accept="image/*" multiple>
+                        <button type="submit">Tambah Obat</button>
+                    </form>
+                    <small style="display: block; margin-top: 10px; color: #7f8c8d;">Perubahan bersifat sementara.</small>
+                </div>
+            </aside>
+            <main class="app-main-content">
+                <div class="search-container">
+                    <input type="text" id="searchInput" placeholder="Cari nama atau kegunaan obat...">
+                </div>
+                <div id="alphabet-index"></div>
+                <div id="drug-list">
+                    <p id="loading">Memuat data obat...</p>
+                </div>
+            </main>
+            <footer class="app-footer">
+                <p>&copy; 2023 Kamus Obat Digital. All rights reserved.</p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Modal Galeri Gambar -->
+    <div id="image-modal" class="modal-overlay hidden">
+        <div class="modal-container">
+            <span class="modal-close" style="position:absolute;top:0;right:15px;font-size:40px;cursor:pointer;">&times;</span>
+            <span class="gallery-nav prev" style="left:0;">&#10094;</span>
+            <span class="gallery-nav next" style="right:0;">&#10095;</span>
+            <img class="modal-content" id="modal-image" style="max-width:80%;max-height:80%;">
+            <div class="image-counter" style="position:absolute;top:10px;left:10px;color:white;background:rgba(0,0,0,0.5);padding:5px 10px;border-radius:3px;"></div>
+            <div id="modal-caption" style="text-align:center;color:#ccc;position:absolute;bottom:20px;width:100%;"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // === BAGIAN LOGIN & OTENTIKASI ===
+            const loginModal = document.getElementById('login-modal');
+            const loginForm = document.getElementById('login-form');
+            const loginTitle = document.getElementById('login-title');
+            const loginSubtitle = document.getElementById('login-subtitle');
+            const loginError = document.getElementById('login-error');
+            const adminPanel = document.getElementById('admin-panel');
+            const passwordChangeModal = document.getElementById('password-change-modal');
+            const passwordChangeBtn = document.getElementById('change-password-btn');
+            const passwordChangeForm = document.getElementById('password-change-form');
+            const passwordChangeError = document.getElementById('password-change-error');
+            
+            let adminPassword = localStorage.getItem('adminPassword');
+
+            if (!adminPassword) {
+                loginTitle.textContent = "Buat Password Admin Awal";
+                loginSubtitle.textContent = "Karena ini pertama kali, silakan buat password untuk mengamankan halaman ini.";
+            }
+
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const enteredPassword = document.getElementById('admin-password').value;
+                if (!adminPassword) {
+                    localStorage.setItem('adminPassword', enteredPassword);
+                    alert("Password berhasil dibuat! Anda sekarang login.");
+                    unlockAdminPanel();
+                } else {
+                    if (enteredPassword === adminPassword) {
+                        unlockAdminPanel();
+                    } else {
+                        loginError.style.display = 'block';
+                    }
+                }
+            });
+
+            function unlockAdminPanel() {
+                loginModal.classList.add('hidden');
+                adminPanel.style.display = 'block';
+                loadDrugData(); 
+            }
+
+            passwordChangeBtn.addEventListener('click', () => {
+                passwordChangeModal.classList.remove('hidden');
+            });
+            
+            passwordChangeForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const currentPass = document.getElementById('current-password').value;
+                const newPass = document.getElementById('new-password').value;
+                const confirmPass = document.getElementById('confirm-password').value;
+                adminPassword = localStorage.getItem('adminPassword');
+                passwordChangeError.style.display = 'none';
+
+                if (currentPass !== adminPassword) {
+                    passwordChangeError.textContent = "Password saat ini salah!";
+                    passwordChangeError.style.display = 'block';
+                    return;
+                }
+                if (newPass.length < 4) {
+                    passwordChangeError.textContent = "Password baru minimal 4 karakter!";
+                    passwordChangeError.style.display = 'block';
+                    return;
+                }
+                if (newPass !== confirmPass) {
+                    passwordChangeError.textContent = "Password baru tidak cocok!";
+                    passwordChangeError.style.display = 'block';
+                    return;
+                }
+                localStorage.setItem('adminPassword', newPass);
+                alert('Password berhasil diubah!');
+                passwordChangeForm.reset();
+                passwordChangeModal.classList.add('hidden');
+            });
+            
+            passwordChangeModal.querySelector('.close-modal').addEventListener('click', () => {
+                 passwordChangeModal.classList.add('hidden');
+                 passwordChangeForm.reset();
+                 passwordChangeError.style.display = 'none';
+            });
+
+            // === BAGIAN APLIKasi Kamus Obat ===
+            let dbObat = [];
+            let currentGalleryImages = [], currentImageIndex = 0;
+            const drugListContainer = document.getElementById('drug-list'),
+                  searchInput = document.getElementById('searchInput'),
+                  addForm = document.getElementById('add-drug-form'),
+                  alphabetIndexContainer = document.getElementById('alphabet-index'),
+                  imageModal = document.getElementById('image-modal'),
+                  modalImage = document.getElementById('modal-image'),
+                  modalCaption = document.getElementById('modal-caption'),
+                  closeImageModal = imageModal.querySelector('.modal-close'),
+                  prevButton = imageModal.querySelector('.gallery-nav.prev'),
+                  nextButton = imageModal.querySelector('.gallery-nav.next'),
+                  imageCounter = imageModal.querySelector('.image-counter');
+
+            async function loadDrugData() {
+                try {
+                    const response = await fetch('database.json');
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    dbObat = await response.json();
+                    initializeApp();
+                } catch (error) {
+                    drugListContainer.innerHTML = `<p style="color: red;">Gagal memuat data: ${error.message}</p>`;
+                }
+            }
+
+            function initializeApp() {
+                createAlphabetIndex();
+                renderDrugList(dbObat);
+                setupEventListeners();
+            }
+
+            const createAlphabetIndex = () => {
+                alphabetIndexContainer.innerHTML = '';
+                'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(letter => {
+                    const link = document.createElement('a');
+                    link.href = `#letter-${letter}`;
+                    link.textContent = letter;
+                    alphabetIndexContainer.appendChild(link);
+                });
+            };
+
+            const renderDrugList = (data) => {
+                drugListContainer.innerHTML = '';
+                if (data.length === 0) {
+                    drugListContainer.innerHTML = '<p>Obat tidak ditemukan.</p>';
+                    return;
+                }
+                const sortedData = data.sort((a, b) => a.nama.localeCompare(b.nama));
+                const groupedByLetter = sortedData.reduce((acc, drug) => {
+                    const firstLetter = drug.nama[0].toUpperCase();
+                    if (!acc[firstLetter]) acc[firstLetter] = [];
+                    acc[firstLetter].push(drug);
+                    return acc;
+                }, {});
+
+                for (const letter in groupedByLetter) {
+                    const letterHeader = document.createElement('h2');
+                    letterHeader.className = 'letter-header';
+                    letterHeader.id = `letter-${letter}`;
+                    letterHeader.textContent = letter;
+                    drugListContainer.appendChild(letterHeader);
+                    groupedByLetter[letter].forEach(drug => {
+                        const card = document.createElement('div');
+                        card.className = 'drug-card';
+                        card.dataset.drugId = drug.nama.replace(/\s+/g, '-').toLowerCase();
+                        const thumbnailUrl = (Array.isArray(drug.gambar) && drug.gambar.length > 0) ? drug.gambar[0] : 'https://placehold.co/100x100/ccc/fff?text=N/A';
+                        card.innerHTML = `
+                            <button class="delete-btn" title="Hapus Obat">&times;</button>
+                            <img src="${thumbnailUrl}" alt="${drug.nama}" class="drug-image">
+                            <div class="info">
+                                <h3>${drug.nama}</h3>
+                                <p class="kegunaan"><strong>Kegunaan:</strong> ${drug.kegunaan || ''}</p>
+                                <p><strong>Cara Pemakaian:</strong> ${drug.pemakaian}</p>
+                            </div>
+                        `;
+                        drugListContainer.appendChild(card);
+                    });
+                }
+            };
+
+            function readFilesAsDataURLs(files) {
+                return Promise.all(Array.from(files).map(file => {
+                    return new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = () => resolve(reader.result);
+                        reader.onerror = reject;
+                        reader.readAsDataURL(file);
+                    });
+                }));
+            }
+
+            const handleAddDrug = async (event) => {
+                event.preventDefault();
+                const nama = document.getElementById('namaObat').value.trim();
+                const kegunaan = document.getElementById('kegunaanObat').value.trim();
+                const pemakaian = document.getElementById('caraPakai').value.trim();
+                const files = document.getElementById('gambarObat').files;
+                if (!nama || !kegunaan || !pemakaian) { alert('Mohon lengkapi semua field teks!'); return; }
+                if (dbObat.some(d => d.nama.toLowerCase() === nama.toLowerCase())) { alert('Obat dengan nama ini sudah ada!'); return; }
+                let gambarUrls = ['https://placehold.co/100x100/7f8c8d/ffffff?text=Baru'];
+                if (files.length > 0) {
+                    try {
+                        gambarUrls = await readFilesAsDataURLs(files);
+                    } catch (error) {
+                        alert('Gagal membaca file gambar.');
+                        return;
+                    }
+                }
+                dbObat.push({ nama, kegunaan, pemakaian, gambar: gambarUrls });
+                addForm.reset();
+                renderDrugList(dbObat);
+                alert(`Obat "${nama}" berhasil ditambahkan sementara!`);
+            };
+
+            function handleDeleteDrug(drugId, drugName) {
+                if (confirm(`Apakah Anda yakin ingin menghapus "${drugName}"?`)) {
+                    const indexToDelete = dbObat.findIndex(d => d.nama.replace(/\s+/g, '-').toLowerCase() === drugId);
+                    if (indexToDelete > -1) {
+                        dbObat.splice(indexToDelete, 1);
+                        renderDrugList(dbObat);
+                    }
+                }
+            }
+
+            function showImage(index) {
+                if (!currentGalleryImages || currentGalleryImages.length === 0) return;
+                currentImageIndex = index;
+                modalImage.src = currentGalleryImages[currentImageIndex];
+                imageCounter.textContent = `${currentImageIndex + 1} / ${currentGalleryImages.length}`;
+                prevButton.style.display = (currentGalleryImages.length > 1 && currentImageIndex > 0) ? 'block' : 'none';
+                nextButton.style.display = (currentGalleryImages.length > 1 && currentImageIndex < currentGalleryImages.length - 1) ? 'block' : 'none';
+            }
+
+            function setupEventListeners() {
+                searchInput.addEventListener('keyup', () => {
+                    const query = searchInput.value.toLowerCase();
+                    const filteredData = dbObat.filter(d => d.nama.toLowerCase().includes(query) || (d.kegunaan && d.kegunaan.toLowerCase().includes(query)));
+                    renderDrugList(filteredData);
+                });
+                addForm.addEventListener('submit', handleAddDrug);
+                drugListContainer.addEventListener('click', (e) => {
+                    const target = e.target;
+                    if (target.classList.contains('delete-btn')) {
+                        const card = target.closest('.drug-card');
+                        handleDeleteDrug(card.dataset.drugId, card.querySelector('h3').textContent);
+                        return;
+                    }
+                    if (target.classList.contains('drug-image')) {
+                        const card = target.closest('.drug-card');
+                        const drug = dbObat.find(d => d.nama.replace(/\s+/g, '-').toLowerCase() === card.dataset.drugId);
+                        if (drug && Array.isArray(drug.gambar) && drug.gambar.length > 0) {
+                            currentGalleryImages = drug.gambar;
+                            modalCaption.textContent = drug.nama;
+                            imageModal.classList.remove('hidden');
+                            showImage(0);
+                        }
+                    }
+                });
+                nextButton.addEventListener('click', () => showImage(currentImageIndex + 1));
+                prevButton.addEventListener('click', () => showImage(currentImageIndex - 1));
+                closeImageModal.addEventListener('click', () => imageModal.classList.add('hidden'));
+                imageModal.addEventListener('click', (e) => { if (e.target.id === 'image-modal') imageModal.classList.add('hidden'); });
+                document.addEventListener('keydown', (e) => {
+                    if (!imageModal.classList.contains('hidden')) {
+                        if (e.key === 'ArrowRight') nextButton.click();
+                        if (e.key === 'ArrowLeft') prevButton.click();
+                        if (e.key === 'Escape') closeImageModal.click();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

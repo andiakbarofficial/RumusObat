@@ -1,0 +1,47 @@
+[
+    {
+        "nama": "Amoxicillin",
+        "kegunaan": "Mengobati infeksi bakteri seperti infeksi saluran pernapasan, telinga, dan kulit.",
+        "pemakaian": "Dewasa: 500 mg setiap 8 jam. Anak-anak: 20-40 mg/kgBB/hari dibagi dalam 3 dosis. Diminum setelah makan.",
+        "gambar": [
+            "https://placehold.co/400x400/3498db/ffffff?text=Amoxicillin+Box",
+            "https://placehold.co/400x400/3498db/ffffff?text=Tablet+Strip",
+            "https://placehold.co/400x400/3498db/ffffff?text=Capsule+View"
+        ]
+    },
+    {
+        "nama": "Paracetamol",
+        "kegunaan": "Meredakan demam dan nyeri ringan hingga sedang, seperti sakit kepala, sakit gigi, dan nyeri otot.",
+        "pemakaian": "Dewasa: 500-1000 mg setiap 4-6 jam, maksimal 4000 mg per hari. Dapat diminum sebelum atau sesudah makan.",
+        "gambar": [
+            "https://placehold.co/400x400/2ecc71/ffffff?text=Paracetamol",
+            "https://placehold.co/400x400/2ecc71/ffffff?text=Back+of+Box"
+        ]
+    },
+    {
+        "nama": "Antasida",
+        "kegunaan": "Meredakan gejala akibat asam lambung berlebih, seperti mual, nyeri ulu hati, dan perut kembung (maag).",
+        "pemakaian": "1-2 tablet kunyah atau 5-10 ml suspensi, diminum 1 jam setelah makan dan sebelum tidur.",
+        "gambar": [
+            "https://placehold.co/400x400/9b59b6/ffffff?text=Antasida+Syrup"
+        ]
+    },
+    {
+        "nama": "Cetirizine",
+        "kegunaan": "Mengatasi gejala alergi seperti gatal-gatal, ruam kulit, hidung tersumbat, dan bersin-bersin.",
+        "pemakaian": "Dewasa dan anak di atas 6 tahun: 10 mg sekali sehari. Diminum pada malam hari karena dapat menyebabkan kantuk.",
+        "gambar": [
+            "https://placehold.co/400x400/f1c40f/ffffff?text=Cetirizine",
+            "https://placehold.co/400x400/f1c40f/ffffff?text=Tablet+Details"
+        ]
+    },
+    {
+        "nama": "Ibuprofen",
+        "kegunaan": "Meredakan nyeri dan peradangan, seperti nyeri sendi, nyeri haid, dan sakit kepala.",
+        "pemakaian": "Dewasa: 200-400 mg setiap 4-6 jam setelah makan. Maksimal 1200 mg per hari tanpa resep dokter.",
+        "gambar": [
+            "https://placehold.co/400x400/e74c3c/ffffff?text=Ibuprofen+400mg",
+            "https://placehold.co/400x400/e74c3c/ffffff?text=Packaging"
+        ]
+    }
+]

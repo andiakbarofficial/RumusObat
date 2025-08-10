@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kamus Obat Digital</title>
+    <style>
+        /* CSS di sini sama persis dengan index.html */
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #eef1f5;
+            color: #333;
+            margin: 0;
+        }
+
+        /* === Struktur Layout Utama dengan CSS Grid === */
+        .app-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            grid-template-rows: auto 1fr auto;
+            grid-template-areas:
+                "header  header"
+                "sidebar main"
+                "footer  footer";
+            min-height: 100vh;
+        }
+        
+        .app-header { grid-area: header; background-color: #3498db; color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .app-sidebar { grid-area: sidebar; background-color: #ffffff; padding: 1.5rem; border-right: 1px solid #dde2e7; }
+        .app-main-content { grid-area: main; padding: 1.5rem; overflow-y: auto; }
+        .app-footer { grid-area: footer; background-color: #34495e; color: #ecf0f1; text-align: center; padding: 1rem; }
+        
+        .app-header h1 { margin: 0; font-size: 1.5rem; }
+        .app-header nav a { color: #ecf0f1; text-decoration: none; margin-left: 1rem; font-weight: bold; }
+        .app-header nav a:hover { color: #f1c40f; }
+        .app-footer p { margin: 0; }
+
+        .search-container { margin-bottom: 1.5rem; }
+        #searchInput { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
+
+        /* Indeks Abjad di Sidebar */
+        #alphabet-index { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; }
+        #alphabet-index h2 { width: 100%; margin-top: 0; color: #34495e; }
+        #alphabet-index a { text-decoration: none; color: #3498db; font-weight: bold; padding: 8px 12px; border-radius: 4px; background-color: #ecf0f1; transition: all 0.2s; }
+        #alphabet-index a:hover { background-color: #3498db; color: #fff; }
+        
+        /* Daftar Obat */
+        .letter-header { font-size: 2em; color: #3498db; border-bottom: 2px solid #ecf0f1; padding-bottom: 10px; margin-top: 20px; margin-bottom: 20px; scroll-margin-top: 80px; }
+        .drug-card { display: flex; align-items: flex-start; gap: 20px; background-color: #ffffff; border: 1px solid #e0e0e0; padding: 15px; margin-bottom: 15px; border-radius: 8px; }
+        .drug-card .drug-image { width: 80px; height: 80px; object-fit: cover; border-radius: 6px; flex-shrink: 0; cursor: pointer; transition: transform 0.2s; }
+        .drug-card .drug-image:hover { transform: scale(1.05); }
+        .drug-card .kegunaan { color: #16a085; }
+
+        /* Modal (Tidak Berubah) */
+        #image-modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.9); justify-content: center; align-items: center; }
+        #image-modal.show { display: flex; }
+        .modal-container { position: relative; }
+        
+        /* Responsivitas */
+        @media (max-width: 800px) {
+            .app-layout { grid-template-columns: 1fr; grid-template-areas: "header" "main" "sidebar" "footer"; }
+            .app-header { flex-direction: column; gap: 0.5rem; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-layout">
+        <!-- HEADER -->
+        <header class="app-header">
+            <h1>Kamus Obat Digital</h1>
+            <nav>
+                <a href="index.html">Halaman Admin</a>
+            </nav>
+        </header>
+
+        <!-- SIDEBAR (untuk Indeks A-Z) -->
+        <aside class="app-sidebar">
+             <div id="alphabet-index">
+                 <h2>Navigasi Cepat A-Z</h2>
+                 <!-- Indeks akan di-generate oleh JS di sini -->
+             </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="app-main-content">
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="Cari nama atau kegunaan obat...">
+            </div>
+            <div id="drug-list">
+                <p id="loading">Memuat data obat...</p>
+            </div>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="app-footer">
+            <p>&copy; 2023 Kamus Obat Digital. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <!-- Modal Galeri (tidak berubah) -->
+    <div id="image-modal">
+        <!-- ... kode modal sama persis seperti di index.html ... -->
+        <div class="modal-container">
+            <span class="modal-close">&times;</span>
+            <span class="gallery-nav prev">&#10094;</span>
+            <span class="gallery-nav next">&#10095;</span>
+            <img class="modal-content" id="modal-image">
+            <div class="image-counter" id="image-counter"></div>
+            <div id="modal-caption"></div>
+        </div>
+    </div>
+
+    <script>
+        // Versi script yang lebih ringan untuk halaman publik.
+        // Fungsi tambah/hapus sudah dihilangkan.
+        document.addEventListener('DOMContentLoaded', () => {
+            let dbObat = []; let currentGalleryImages = [], currentImageIndex = 0;
+            const drugListContainer = document.getElementById('drug-list'), searchInput = document.getElementById('searchInput'), alphabetIndexContainer = document.getElementById('alphabet-index'), modal = document.getElementById('image-modal'), modalImage = document.getElementById('modal-image'), modalCaption = document.getElementById('modal-caption'), closeModal = document.querySelector('.modal-close'), prevButton = document.querySelector('.gallery-nav.prev'), nextButton = document.querySelector('.gallery-nav.next'), imageCounter = document.getElementById('image-counter');
+            async function loadDrugData() { try { const response = await fetch('database.json'); dbObat = await response.json(); initializeApp(); } catch (error) { drugListContainer.innerHTML = `<p style="color: red;">Gagal memuat data.</p>`; } }
+            function initializeApp() { createAlphabetIndex(); renderDrugList(dbObat); setupEventListeners(); }
+            const createAlphabetIndex = () => { 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(letter => { const link = document.createElement('a'); link.href = `#letter-${letter}`; link.textContent = letter; alphabetIndexContainer.appendChild(link); }); };
+            const renderDrugList = (data) => { drugListContainer.innerHTML = ''; if (data.length === 0) { drugListContainer.innerHTML = '<p id="no-results">Obat tidak ditemukan.</p>'; return; } const sortedData = data.sort((a, b) => a.nama.localeCompare(b.nama)); const groupedByLetter = sortedData.reduce((acc, drug) => { const firstLetter = drug.nama[0].toUpperCase(); if (!acc[firstLetter]) acc[firstLetter] = []; acc[firstLetter].push(drug); return acc; }, {}); for (const letter in groupedByLetter) { const letterHeader = document.createElement('h2'); letterHeader.className = 'letter-header'; letterHeader.id = `letter-${letter}`; letterHeader.textContent = letter; drugListContainer.appendChild(letterHeader); groupedByLetter[letter].forEach(drug => { const card = document.createElement('div'); card.className = 'drug-card'; card.dataset.drugId = drug.nama.replace(/\s+/g, '-').toLowerCase(); const thumbnailUrl = (Array.isArray(drug.gambar) && drug.gambar.length > 0) ? drug.gambar[0] : 'https://placehold.co/100x100/ccc/fff?text=N/A'; card.innerHTML = `<img src="${thumbnailUrl}" alt="${drug.nama}" class="drug-image"> <div class="info"> <h3>${drug.nama}</h3> <p class="kegunaan"><strong>Kegunaan:</strong> ${drug.kegunaan || ''}</p> <p><strong>Cara Pemakaian:</strong> ${drug.pemakaian}</p> </div>`; drugListContainer.appendChild(card); }); } };
+            function showImage(index) { if (!currentGalleryImages || currentGalleryImages.length === 0) return; currentImageIndex = index; modalImage.src = currentGalleryImages[currentImageIndex]; imageCounter.textContent = `${currentImageIndex + 1} / ${currentGalleryImages.length}`; prevButton.style.display = (currentGalleryImages.length > 1 && currentImageIndex > 0) ? 'block' : 'none'; nextButton.style.display = (currentGalleryImages.length > 1 && currentImageIndex < currentGalleryImages.length - 1) ? 'block' : 'none'; }
+            function setupEventListeners() { searchInput.addEventListener('keyup', () => renderDrugList(dbObat.filter(d => d.nama.toLowerCase().includes(searchInput.value.toLowerCase()) || (d.kegunaan && d.kegunaan.toLowerCase().includes(searchInput.value.toLowerCase()))))); drugListContainer.addEventListener('click', (e) => { if (e.target && e.target.classList.contains('drug-image')) { const card = e.target.closest('.drug-card'); const drug = dbObat.find(d => d.nama.replace(/\s+/g, '-').toLowerCase() === card.dataset.drugId); if (drug && Array.isArray(drug.gambar) && drug.gambar.length > 0) { currentGalleryImages = drug.gambar; modalCaption.textContent = drug.nama; modal.classList.add('show'); showImage(0); } } }); nextButton.addEventListener('click', () => showImage(currentImageIndex + 1)); prevButton.addEventListener('click', () => showImage(currentImageIndex - 1)); closeModal.addEventListener('click', () => modal.classList.remove('show')); modal.addEventListener('click', (e) => { if (e.target.id === 'image-modal') modal.classList.remove('show'); }); document.addEventListener('keydown', (e) => { if (modal.classList.contains('show')) { if (e.key === 'ArrowRight') nextButton.click(); if (e.key === 'ArrowLeft') prevButton.click(); if (e.key === 'Escape') closeModal.click(); } }); }
+            loadDrugData();
+        });
+    </script>
+
+</body>
+</html>
